@@ -1,0 +1,8 @@
+Checked 4766/4766 Git blob hashes at f1ae579423838533405f9c3c84d616667760427a
+Single-column certificates 537
+159 reductions, 1410 scaled, 233 global, 265 paired
+55947 intervals, 111894 endpoint checks, least bank margin 3.300920073645704e-07
+244 two-column families 2928 joint inequalities, minimum slack 7.1485e-08
+536 initial slope strips, 364 pooled groups, 5521 degree intervals
+70780 endpoint budgets, least normalized slack 8.909152186396365e-11
+exponent 546373/500000 exp 2.9824526532183375 strict upper bound 2.982453

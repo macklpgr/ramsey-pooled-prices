@@ -1,6 +1,6 @@
 # Replaying version 1
 
-For **version 2** and the base 2.987390, use the [current instructions](revision2/README.md).
+For the base 2.982453 see [version 3](revision3/README.md). For the earlier base 2.987390 see [version 2](revision2/README.md).
 
 The original conditional result is [Pool.Proof.from_prices](lean/Close.lean). Its [audit](output/conditional-audit.txt) prints the full proposition and its single mathematical input
 

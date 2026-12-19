@@ -1,0 +1,48 @@
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+def Overlaps.Forces : ℕ → ℕ → ℕ → Prop :=
+fun k l n => ∀ (G : SimpleGraph (Fin n)), (∃ X, G.IsNClique k X) ∨ ∃ X, G.IsNIndepSet l X
+def Overlaps.ramseyNumber : ℕ → ℕ → ℕ :=
+fun k l => Nat.find ⋯
+Subthree.listed_price {s : Subthree.Setting} (P : Subthree.Plan s) (hp : Subthree.Listed P) : P.Admissible
+'Subthree.listed_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.root_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Proof.decimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Proof.from_prices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Heat.Proof.bracketed._native.native_decide.ax_1_1,
+ Heat.Proof.ordered._native.native_decide.ax_1_1,
+ Heat.Proof.passed._native.native_decide.ax_1_1,
+ Heat.Proof.validOffers._native.native_decide.ax_1_1]
+'Heat.Proof.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ FineSolo.validated._native.native_decide.ax_1_1]
+'Heat.Normal.large_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Normal.paired_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Window.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Schedule.Budget.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Schedule.checkTest_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Schedule.close' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Peak.Proof.allCovered._native.native_decide.ax_1_1]
+'Heat.Schedule.unconditional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Heat.Schedule.verified._native.native_decide.ax_1_1,
+ Peak.Proof.allCovered._native.native_decide.ax_1_1]
+Heat.Schedule.diagonal :
+  Filter.limsup (fun n => ↑(ramseyNumber n n) ^ (1 / ↑n)) Filter.atTop ≤ Real.exp 1.092746 ∧
+    Real.exp 1.092746 < 2.982453 ∧ ∃ N, ∀ (n : ℕ), N ≤ n → ↑(ramseyNumber n n) < 2.982453 ^ n
+'Heat.Schedule.diagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ FineSolo.validated._native.native_decide.ax_1_1,
+ Heat.Proof.bracketed._native.native_decide.ax_1_1,
+ Heat.Proof.ordered._native.native_decide.ax_1_1,
+ Heat.Proof.passed._native.native_decide.ax_1_1,
+ Heat.Proof.validOffers._native.native_decide.ax_1_1,
+ Heat.Scalar.checked._native.native_decide.ax_1_1,
+ Heat.Schedule.verified._native.native_decide.ax_1_1,
+ Peak.Proof.allCovered._native.native_decide.ax_1_1]

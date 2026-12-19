@@ -1,8 +1,24 @@
 # Pooling prices in the diagonal Ramsey descent
 
-Mack Grenfell · 19 December 2026 · Preprint v2
+Mack Grenfell · 19 December 2026 · Preprint v3
 
-[Five-page paper](revision2/output/pdf/pooled-prices.pdf) · [Lean theorem](revision2/Fine/Final.lean) · [Axiom audit](revision2/output/final-audit.txt) · [Replay instructions](revision2/README.md)
+[Ten-page paper](revision3/output/pdf/pooled-prices.pdf) · [Lean theorem](revision3/Window/Final.lean) · [Axiom audit](revision3/output/final-audit.txt) · [Replay instructions](revision3/README.md)
+
+For every sufficiently large $k$, we prove $R(k,k)<2.982453^k$. More precisely,
+
+$$
+\limsup_{k\to\infty}R(k,k)^{1/k}\le\exp(1.092746)<2.982453.
+$$
+
+The proof gives no explicit starting order. It builds on [Sohum Sukhatankar’s Swarm Math argument](https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921). Adding a small independent Gaussian to one regular score gives a quadratic lower bound for changes in both weights. A common Poisson intensity then controls the cost of the two likelihoods. This lowers both pivot prices in 159 families.
+
+Lean 4.35.0 checked the unconditional theorem with three standard axioms and eight compiler-backed evaluations. A [separate rational calculation](revision3/output/exact-checks.txt) checked 111,894 interval endpoints and 70,780 descent corners.
+
+AI agents developed the mathematics, code and paper under Mack Grenfell’s direction. There has been no human mathematical review or peer review.
+
+## Version 2
+
+[Hexagon v2](https://hexagonmath.org/2612.04268v2) · [GitHub v2](https://github.com/macklpgr/ramsey-pooled-prices/releases/tag/v2) · [Five-page paper](revision2/output/pdf/pooled-prices.pdf) · [Lean theorem](revision2/Fine/Final.lean) · [Axiom audit](revision2/output/final-audit.txt) · [Replay instructions](revision2/README.md)
 
 For every sufficiently large $k$, we prove $R(k,k)<2.987390^k$. More precisely,
 
@@ -20,7 +36,7 @@ Lean 4.35.0 verifies the theorem with three standard axioms and seven compiler-b
 
 [Original release](https://github.com/macklpgr/ramsey-pooled-prices/releases/tag/v1) · [Original paper](v2/output/pdf/pooled-prices.pdf) · [Original replay](LEAN.md)
 
-The two profiles below belong to the first release. The directory called `v2/` holds its second profile. The current paper and code are in [revision2/](revision2/).
+The two profiles below belong to the first release. The directory called `v2/` holds its second profile. The second and third releases use [revision2/](revision2/) and [revision3/](revision3/).
 
 Pooling price tables across ratios in Sohum Sukhatankar’s diagonal Ramsey construction lowers the exponent from 1.095958892 to 1.095420726182. The resulting bound is
 $$

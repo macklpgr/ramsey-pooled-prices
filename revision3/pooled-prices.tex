@@ -1,0 +1,328 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,amsthm,microtype,graphicx,booktabs,fancyhdr,xcolor}
+\usepackage[unicode=true,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{000000}
+\definecolor{charcoal}{HTML}{242424}
+\hypersetup{pdftitle={Pooling prices in the diagonal Ramsey descent},pdfauthor={Mack Grenfell},linkcolor=charcoal,urlcolor=charcoal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\color[gray]{.285}Mack Grenfell\quad\textperiodcentered\quad Diagonal Ramsey numbers}
+\fancyhead[R]{\small\color[gray]{.285}\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\head}[1]{\par\vspace{6pt}{\large\bfseries\color{charcoal}#1}\par}
+\newcommand{\src}[2]{\href{https://github.com/wamlat/swarm-math/blob/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean/Subthree/#1.lean}{\texttt{#2}}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nb}{\mathcal B}
+\begin{document}\color{ink}
+\thispagestyle{empty}
+{\fontsize{23}{27}\selectfont\bfseries Pooling prices in the\\diagonal Ramsey descent\par}
+\vspace{3pt}
+{\large Mack Grenfell}\hfill{\small\color[gray]{.285}Version 3 \quad 19 December 2026}\par
+\vspace{7pt}
+Let $R(k,\ell)$ be the least order forcing a red $K_k$ or a blue $K_\ell$ in every red--blue colouring of the complete graph. We prove
+\[
+ \displaystyle\limsup_{k\to\infty} R(k,k)^{1/k}
+ \le \exp(1.092746)<2.982453.
+\]
+In particular $R(k,k)<2.982453^k$ for all sufficiently large $k$. We give no numerical starting order.
+
+\head{Where the gain comes from}
+Write $\lambda=\ell/(k+\ell)$. A profile $F$ bounds $\log(R(k,\ell)-1)$ by $(k+\ell)F(\lambda)+O(1)$. In Sohum Sukhatankar's
+\href{https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921}{Swarm Math proof}, each interval of ratios has its own list of strategies for the possible red degrees. Each strategy assigns a price to a red pivot and a blue pivot. The proof that these prices work is independent of the ratio where they were first used.
+
+\href{https://hexagonmath.org/2612.04268v1}{Version 1} pooled the lists. \href{https://hexagonmath.org/2612.04268v2}{Version 2} added new plans and reached the exponent $1.0944$. Here we lower both pivot prices in 159 families. The key step is to add a small independent Gaussian to one of two regular scores. A lower bound at a single pair of weights then controls random changes of both weights.
+
+\begin{center}\includegraphics[width=.985\linewidth]{gain.pdf}\end{center}
+{\small The curve shows $1000(F_{\rm v2}-F)$ against $\lambda$. The profiles agree up to $0.1775$. A small increase near $0.22$ accompanies a larger saving near $0.27$. At the diagonal the saving is $0.000827$, half the decrease in the exponent.}
+
+\head{Verification}
+Lean 4.35 checks the theorem from the graph definition, with eight compiler-backed evaluations. A separate rational calculation checks the numerical certificate. AI agents developed the argument, code and paper under the author's direction. There has been no human mathematical review.
+
+\newpage
+
+{\Large\bfseries 1\quad What can be reused}\par
+Use the normalisation in \src{Profile}{Profile.lean}. A plan has weights $w>0$, $1$, $u\ge0$, thresholds $p,q\in(0,1)$ and pivot prices $a,c\ge 0$. It fits a limiting red degree $d$ if
+\[
+                 p<d,\qquad u>0\ \Longrightarrow\ q<1-d .
+\]
+A listed plan retains its source supports. The \texttt{Linked} relation fixes $w,u$ from its source design. The \texttt{Listed} predicate fixes the source rows and their interpolation, independently of the target ratio and colour order.
+
+\head{The upstream input}
+Every plan listed in \src{Listed}{Listed.lean} is admissible. To see this directly, failure of admissibility gives a run $r$ by \src{Sequence}{of\_failure}. Apply \src{RunDeletionProof}{Run.has\_limit} and \src{RunLimitRepresented}{HasLimit.lift} to obtain a represented lift and its cost predicate. Its calibration, the cost predicate, \src{Charge}{scales}, and \src{ScalarBridge}{regular\_fees} give coverage by \src{FeeBridge}{covered\_of\_fees}. This contradicts \src{RecordBridge}{Lift.excluded} using \src{FullRows}{checked\_fourier}. This deduction never invokes the old diagonal conclusion.
+
+For clarity, the following is the consequence of admissibility we use. Let $W$ be a nonempty set avoiding a red $K_k$ and a blue $K_\ell$. Put $N=k+\ell$. A walk starts with $Y=Z=W$. A pivot in $Y\cap Z$ restricts $Y$ to its red neighbours or $Z$ to its blue neighbours, in the respective colours. After $r$ red and $s$ blue pivots, $Y$ avoids $(k-r,\ell)$ and $Z$ avoids $(k,\ell-s)$.
+
+Suppose a fixed fraction $f>0$ of $W$ has red degree divided by $|W|$ at least $p+2t$ and, if $u>0$, blue degree fraction at least $q+2t$, with fixed $0<t<1$ and $q+2t\le1$. Suppose also that for every walk with both sets nonempty,
+\[
+ \log|Y|+u\log|Z|+ar+cs\le D .
+\]
+For each $\eps>0$ and all sufficiently large $N$ we then have
+\begin{equation}
+ (1+w+u)\log|W|\le D+\eps N-w\log f .
+\end{equation}
+
+\head{Proof of (1)}
+Take $\xi=\eps/(4w)$ and $\gamma=\xi/(1+4|\log t|)$. By
+\src{Initial}{Plan.choose\_scale}, use a scale with power $n\le\gamma N$ and loss $\delta\le\xi$ for which every priced maximum has total row mass at most $e^{\xi N}$. The hypotheses hold since $W$ avoids $(N,N)$ and $\log|W|\le N$ by the elementary binomial bound.
+
+The scale satisfies $wn>\max(1,u)$ by \src{Score}{Scale.hr} and \texttt{Scale.hb}. Each column uses a probability vector on its current set and a shift $\beta\in[0,1]$. If its weight is $\mu>0$, write $h=wn/(wn-\mu)$ and let $m_i$ be the probability of the designated colour at row $i$. The row factor is $[\beta(m_i-p-\beta)_+]^n$ for red, with $q$ for blue. The dummy column has $m_i=1$. Sum the products of the two factors over $Y\cap Z$ to get the total row mass. Multiply by
+$\|\nu\|_h^{-n}\card{\operatorname{supp}\nu}^{-\delta}$ for each active column to get $\mathrm{obj}$.
+
+Maximise $w\log\mathrm{obj}+ar+cs$ over walks and allowed seeds, using the objective of \src{Score}{Score.lean}. A positive starting value of $\mathrm{obj}$ follows from the uniform seeds. The walk lengths are bounded, and a maximum over seeds exists by \texttt{obtain\_max}. Appending any continuation gives exactly \src{History}{Scale.Priced}. Neither support coefficient occurs here.
+
+\newpage
+
+{\Large\bfseries 2\quad The descent with new supports}\par
+At the maximum the two norm contributions to $w\log\mathrm{obj}$ are at most $\log|Y|$ and $u\log|Z|$ by H\"older. Indeed $\|\nu\|_h\ge|Y|^{1/h-1}$ in the first column, and $wn(1-1/h)=1$. The second column gives $u$ in place of $1$. The support penalty is nonnegative. The maximum is thus at most $D+w\xi N$. At the start, uniform seeds with shifts $t$ give the lower bound
+\[
+ (1+w+u)\log|W|+w\log f+4wn\log t-2w\delta\log|W|
+\]
+by \src{Initial}{base\_total} and \src{Initial}{base\_pen}. The three errors sum to at most $4w\xi N$. This proves (1), including the dummy blue column when $u=0$.
+
+\head{A criterion for a symmetric piecewise linear profile}
+Assume $F\ge 0$. Let $G(k,\ell)=(k+\ell)F(\ell/(k+\ell))$. For each plan choose auxiliary $b,e\ge0$ satisfying, for all $0\le x\le1$,
+\begin{equation}
+ F(x)\le ax+b(1-x),\qquad uF(x)\le cx+e(1-x).
+\end{equation}
+For a ratio $\lambda$ and red degree $d$ require a fitting admissible plan with
+\begin{equation}
+ (1-\lambda)(a+e)+\lambda(b+c)<(1+w+u)F(\lambda).
+\end{equation}
+One may replace $(\lambda,d)$ by $(1-\lambda,1-d)$ throughout. It suffices to check $0.01<\lambda\le 1/2$. On the initial segment $F$ must strictly exceed binary entropy. On each later segment we need (3) only for
+$d\ge 1-\exp(-L)$, where $L=F+(1-\lambda)F'$ on that segment. At a knot use the smaller adjacent slope in this formula, including the reflected segment at the centre.
+
+\head{Why the criterion suffices}
+If $\log|W|-G(k,\ell)$ is unbounded, take successive maxima $M\to\infty$ over forbidden orders up to a common cutoff and all avoiding sets. By symmetry take $k\ge\ell$. Pass to limits of the ratio and of the empirical distribution of normalised red degrees. The binomial bound excludes limiting ratios in $[0,0.01]$. Every blue neighbourhood has size at most $\exp(M+G(k,\ell-1))$, so any support point $d$ of the limit satisfies the degree restriction. Indeed the lower limit of $G(k,\ell)-G(k,\ell-1)$ is at least the smaller adjacent $L$. This follows by integrating the derivative in the second coordinate across a unit interval. The ratios on that interval converge uniformly to the limiting ratio. The missing loop changes the degree fraction by just $1/|W|$.
+
+Fix the plan at that limiting point. Strict thresholds give fixed $f,t>0$ as in (1) for all large members of the sequence. Indeed an open neighbourhood of $d$ small enough for the chosen thresholds has positive limiting mass. If the plan is reversed, interchange the colours and the two forbidden orders first. Apply (2) at $(k-r)/(k-r+\ell)$ for $Y$, using symmetry of $F$, and at $(\ell-s)/(k+\ell-s)$ for $Z$. Maximality gives
+$\log|Y|\le M+a(k-r)+b\ell$ and
+$u\log|Z|\le uM+c(\ell-s)+ek$.
+Thus (1) holds with $D=(1+u)M+(a+e)k+(b+c)\ell$.
+Substitute $\log|W|=M+G(k,\ell)$. The term $wM$ is positive and the strict gap in (3) persists by continuity. Taking $\eps$ smaller than half that gap gives a contradiction as $N\to\infty$. Thus $M$ is bounded above. Taking $k=\ell$ gives $R(k,k)\le 1+\exp(2k F(1/2)+O(1))$, which yields the claimed root bound.
+
+\newpage
+
+{\Large\bfseries 3\quad Extending the price table}\par
+A plan used in (1) needs a proof of admissibility. A listed plan already has one by page 2. We now give the reductions for the two additional classes. The analytic inputs all come from
+\href{https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean}{Sukhatankar's development at \texttt{f1ae579}}.
+A failure gives a represented lift as on page 2. We use the following consequences of the extraction.
+\head{Transferring a fee estimate}
+Write $C(p,t)$ for the regular cost of \src{Tariff}{Tariff.lean}. Suppose the original tests give $C(p_0,t_0)\le K_0$. A request $(p,t,K)$ in the allowed range is covered if
+\begin{equation}
+        p_0\le p,\qquad 0\le t\le t_0,\qquad K_0t^2\le Kt_0^2,\qquad t_0>0 .
+\end{equation}
+Indeed \texttt{Point.cover} applies the monotonicity in $p$ and the quadratic scaling in $t$. The zero case also follows from the zero cost at $t=0$. This lets us change thresholds without a new estimate of the underlying cost.
+
+\head{Single-column plans}
+For $u=0$ the second column is a dummy. Each row of \texttt{outer.json} supplies a plan, data for the outer test and a reference to a certified single-column request. We retain the design and the support fields of the new plan when running the outer test. The reference proves the required fee by (4), using the scalar tests and Gaussian bounds of the source development. The Boolean check also verifies the threshold ranges and the support conditions for the source profile.
+
+Thus the hypotheses of \texttt{OuterData.covers} hold for the lift. Its conclusion is the first alternative in the exclusion theorem. This proves admissibility for each of the 537 plans. The argument appears in \texttt{FineSolo.Witness.price}. We use 536 plans on consecutive fine intervals and put the remaining plan in the pool at the transition to full degree coverage.
+
+\head{Two-column families}
+For $u>0$ we use 159 pairs of rows. Each pair has common weights. We interpolate the thresholds and prices together. Apply \src{Fibres}{select\_windows} on a fibre of the lift. We get two centred regular scores $X,Y$, associated in the sense of \src{Association}{Association.lean}, with marginal spectra as in \src{Scales}{Scales.lean}. Single tests and (4) bound each variance by $2\mu K$, where $\mu$ is the column weight divided by $w$ and $K$ bounds the quadratic cost coefficient at $0.12$. The certificates give $2\mu K\le5$.
+
+Call the larger-variance score $X$. Put the smaller variance into one of the six bands of \src{Bands}{Bands.lean}. Test both orders for each band. Each test chooses a row of \src{Minima}{pairs}. On \emph{independent} copies of the two marginals put
+\[
+   A=e^{X+tY-z/2},\qquad B=e^{sX+Y+z/2},\qquad
+   H(x,y)=\mathbb E\min(xA,yB).
+\]
+The row specifies $t,s,z$ and $V$ with $H(1,1)>V$ by \src{FullRows}{checked\_fourier}. Here the spectral scale bounds follow from the single tests and the band bound as in \src{ChooseRecord}{PairRow.lower}.
+
+In 1,410 of the 1,908 tests, scaling both bids in the joint certificate by the factor on page 10 still gives a total at most $V$. The contradiction follows from \src{JointCheck}{Duo.sound} and \src{WindowBridge}{Certificate.independent\_bound}. We give a different argument for the remaining 498 tests.
+
+\newpage
+{\Large\bfseries 4\quad A quadratic lower bound for the regular pair}\par
+In the 498 remaining tests the variance of $X$ is at most $4.59$, $s\le .30$ and $V\le .90$. Put
+\[
+  T(x,y)=(x-1)^2+(y-1)^2-1.75(x-1)(y-1).
+\]
+We claim that some $0\le l\le V$ satisfies
+\begin{equation}
+ H(x,y)\ge lx+(V-l)y-R T(x,y)\qquad (x,y>0)
+\end{equation}
+with $R=3.15$. For $.56\le V\le .89$ and $s\le .26$ we can choose either
+\[
+   R=2,\quad l\le .56,\qquad\text{or}\qquad R=3.15,\quad l\ge .56 .
+\]
+This choice will let us pay less for variance when the coefficient of $x$ is small.
+
+\head{Two competing assignments}
+Let $\mathcal C$ be the nonnegative pairs $(a,b)$ such that $H(x,y)\le ax+by$ for all positive $x,y$. At any given weights with finite minimum integral, equality holds for one pair. Integrate $A$ on $\{xA\le yB\}$ and $B$ on the complement. Thus it suffices to prove (5) for every linear form in $\mathcal C$. All have $a+b\ge V$.
+
+Write $m=V-l$. Failure for some $x>y$ forces $a=l-u$ with $0<u\le l$. Moreover
+\[
+ b<m+u+ku^2\qquad\text{if}\qquad 1+ku+4k^2u^2\le3.75Rk .
+\]
+Indeed the latter condition implies $u(x-y)-ku^2y\le RT(x,y)$ by completing squares in $x-1,y-1$. The quadratic matrix has eigenvalues $1/8,15/8$. A failure in the other direction gives a second pair $(a',b')$ with $b'=m-v$, $0<v\le m$ and $a'<l+v+jv^2$ under the same condition on $j,v$.
+
+\head{The Gaussian test}
+Add $\sigma Z$ to $X$ for an independent standard normal $Z$ and $0<\sigma\le .316$. This adds $\sigma^2$ to the Gaussian variance in the spectrum, preserves all scale bounds and keeps total variance below 5. The band constraints on $Y$ are unchanged. Applying the same Fourier row and conditioning on $Z$ gives
+\[
+  V\le\mathbb E\, H(e^{\sigma Z},e^{s\sigma Z}).
+\]
+Use $(a,b)$ above a cut in $Z$ and $(a',b')$ below it. The cost is explicit because
+$\mathbb E[e^{qZ}\mathbf1_{\{Z\le c\}}]=e^{q^2/2}\Phi(c-q)$, where $\Phi$ is the normal distribution function. We show next that the two failures would make this cost less than $V$.
+
+\newpage
+{\Large\bfseries 5\quad Two cuts suffice}\par
+Use the following constants. The second line applies only to $l\le .56$ and $V\ge .56$. Set $j=k$ except in the second line when $v>.56$, where $j=.165$.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$R$ & $V_{\max}$ & $l_{\max}$ & $s_{\max}$ & $h$ & $k$\\
+\midrule
+3.15 & .90 & .90 & .30 & .18 & .095\\
+2 & .89 & .56 & .26 & .26 & .149\\
+\bottomrule
+\end{tabular}
+\end{center}
+The square conditions hold at the upper endpoints for $u,v$. Put $w=u+v$, $\tau=hw$, $\sigma=\tau/(1-s)$, $\eta=(1-s^2)\sigma^2/2$ and $f=s^2\sigma^2/2$. Then $\tau\le .24$, $\sigma\le .316$. Write $p=\Phi(-.5)$ and $D=\Phi(.5)-\Phi(.5-\tau)$. We use $.308\le p\le .31$ and $D\ge .351\tau$. For the former integrate $1-z^2/2\le e^{-z^2/2}\le1-z^2/2+z^4/8$ from 0 to $.5$ and normalise. For the latter bound the density at $.5$ from below.
+
+\head{When $u\ge v$}
+Cut at $.5+s\sigma$ and divide by $e^{\sigma^2/2}$. The test gives
+\[
+ Ve^{-f-\eta}\le(p+D)a+(1-p-D)a'+e^{-\eta}(pb+(1-p)b').
+\]
+Substitute the two failure bounds. Use $1-e^{-\eta}\le\eta$ and $l-pu+(1-p)v\ge0$. Dropping the saving $Djv^2$ gives
+\[
+ .351hw^2\le Vf+\eta(l-pu+(1-p)v)+.31ku^2+.692jv^2 .
+\]
+The middle coefficient is at most $C=l_{\max}+.384(V_{\max}-l_{\max})$, since $v\le V-l$. The last two terms sum to at most $.31kw^2$ since $.692j\le3\cdot .31k$.
+
+\head{When $v\ge u$}
+Cut at $-.5+\sigma$ and divide by $e^f$. This gives
+\[
+ Ve^{-f}\le e^\eta((1-p)a+pa')+(1-p-D)b+(p+D)b'.
+\]
+Now $e^\eta-1\le1.04\eta$ since $\eta\le .05$. Substitution gives
+\[
+ .351hw^2\le Vf+1.04\eta(l+.31(v+jv^2))+.692ku^2+.31jv^2 .
+\]
+The last two terms sum to at most $.31jw^2$. Bound the bracket by $C'=V_{\max}$ in the first line. In the second use $.56+.31(1+.149\cdot .56)(.89-.56)$ for $v\le .56$, and $.33+.31(1+.165\cdot .89)(.89-.33)$ otherwise. These follow from $l+v\le V$ and the respective upper bounds on $l$.
+
+\newpage
+{\Large\bfseries 6\quad From the regular pair to a Poisson window}\par
+In both cases division by $w^2$ gives a contradiction. Direct substitution in the two lines gives, for $(E,K)=(C,k)$ or $(1.04C',j)$,
+\[
+ h^2\left(\frac{V_{\max}s_{\max}^2}{2(1-s_{\max})^2}
+ +\frac{1+s_{\max}}{2(1-s_{\max})}E\right)+.31K < .351h .
+\]
+The sets of $l$ with failures for $x>y$ and $x<y$ are open and disjoint. The former misses 0 and the latter misses $V$. Connectedness proves (5) for $R=3.15$. In the second range try $R=2$ on $[0,.56]$. If this fails everywhere, $.56$ has a failure for $x>y$ and none for $x<y$. Increasing $R$ cannot introduce a failure since $T\ge0$. Connectedness on $[.56,V]$ gives the other alternative.
+
+\head{Window prices}
+Use the finite windows of \src{Fibres}{select\_windows}, with intensity $\nu$ and nonnegative bounded jump functions $a_1,a_2$. In the order $X,Y$ put $t_1=t,t_2=s$, $b_i=a_i+t_i a_{3-i}$ and
+\[
+ M(D)=\int(e^D-1-D)\,d\nu,\quad
+ L_D=\exp\left(\sum_{\rm window}D-\int(e^D-1)\,d\nu\right).
+\]
+Use weights $W_1=g e^{-z/2}, W_2=e^{z/2}$ with $g\ge1$. In the following formula $j=3-i$, $\delta_i$ is the extracted density, $D_i$ the calibrated base and $\mu_i$ the column weight divided by the plan weight $w$. Choose bounds
+\[
+ U_i\ge W_iD_i e^{\mu_j C(\delta_j,t_i)},\qquad
+ F_i\ge W_iD_i e^{\mu_j J(\delta_j,t_i)},\qquad F_i\ge U_i,
+\]
+where $J(d,t)=(d+(1-d)t)\log(1+t(1-d)/d)+(1-d)(1-t)\log(1-t)$.
+
+For $0<d_i\le1$ choose a bounded $c_i\ge b_i$. Put $P_i=(1-d_i)L_{a_i}+d_iL_{c_i}$. The mixed and deleted tests give
+\begin{equation}
+ \mathbb E\left[e^{-\Delta}\min(gP_1A,P_2B)\right]\le
+ \sum_i\big[(1-d_i)U_i e^{-M(a_i)}+d_i F_i e^{-M(b_i)}\big]=:S .
+\end{equation}
+Here $A,B$ use the actual regular pair. The penalty $\Delta$ is the sum of the absolute outside errors in \src{Route}{Route.lean}. For each colour use the mixed test with jump $a_i$ and \src{Direct}{direct} with tilt $c_i$. The penalty bounds the discarded error in both. Average the bounds against the same colour choice, sum, and take the pointwise minimum. This is \texttt{Offer.minimum\_bound} in the accompanying proof.
+
+\newpage
+{\Large\bfseries 7\quad Matching both likelihoods}\par
+Choose a common bounded $G$ with
+\[
+   e^G=(1-d_i)e^{a_i}+d_i e^{c_i}\qquad(i=1,2).
+\]
+Under the probability law with density $L_G$, put $Q_i=P_i/L_G$. Both have mean 1. For bounded $D,E$ the Poisson transform gives
+\[
+ \mathbb E_G[(L_D/L_G)(L_E/L_G)]
+ =\exp\int e^G(e^{D-G}-1)(e^{E-G}-1)\,d\nu .
+\]
+The upstream background identity is enough here. On each event of the regular pair and outside penalty, the nonnegative transform is the Poisson transform times the event probability. To extend it to signed functions, write $D=D_+-D_-$ and continue the transform of $D_++zD_-$ from $z>0$ to $-1$. Bounded marks and the exponential moments of the window count justify real analyticity. Uniqueness of the Laplace transform, applied also after exponential tilting by the other sums, gives joint independence of any finite list of window sums from the pair and penalty. We impose no such condition on the selected colour.
+
+\head{The cancellation}
+Write $k_i=(1-d_i)/d_i$ and $z_i=\tfrac12\int e^G(1-e^{a_i-G})^2\,d\nu$. The two relative intensity differences in arm $i$ are in ratio $-k_i$. Expanding the product above gives
+\[
+  \operatorname{Var}_G Q_i =
+  (1-d_i)^2e^{2z_i}+2d_i(1-d_i)e^{-2k_i z_i}+d_i^2 e^{2k_i^2z_i}-1
+  =:v(d_i,z_i).
+\]
+Also $\mathbb E_G Q_1 Q_2\ge1$. In the four cross terms use $e^r\ge1+r$. Their linear terms cancel by the common intensity identity.
+
+\head{Removing the penalty}
+For each fixed pair of weights, association bounds the independent minimum by the actual minimum in expectation, by \src{Association}{Test.associated}. Average over $Q$ and use independence. In removing $e^{-\Delta}$ the extra cost is at most $\mathbb E[(1-e^{-\Delta})\min(gA,B)]$, by concavity of the minimum and the two mean identities. This tends to zero along the exhaustion. Indeed $\Delta\to0$ almost surely and the unperturbed score is integrable by the direct test with the common maximum tilt and exhaustion. Thus (6) gives $\mathbb E_G H(gQ_1,Q_2)\le S+o(1)$ uniformly in our choices.
+
+Apply (5) using the covariance bound. For any $L\le l$ we obtain
+\begin{equation}
+ V+(g-1)L-R(g-1)^2 \le S+Rg^2\sum_i v(d_i,z_i)+o(1).
+\end{equation}
+This is where the mixed term of $T$ matters. Its sign lets us discard the covariance.
+
+\newpage
+{\Large\bfseries 8\quad Paying for the variance}\par
+Call the left side of (7) $T_0$ and put $r=Rg^2$. For 233 tests take $(R,g,L)=(3.15,1,0)$. For the other 265 check both $(2,1,0)$ and $(3.15,1.011,.56)$. At least one applies by (5). We will make the right side, apart from the vanishing error, at most a fixed $P<T_0$ on every window.
+
+\head{A common intensity}
+Given $d_1,d_2$ set
+\[
+ e^G=\max_i\{(1-d_i)e^{a_i}+d_i e^{b_i}\}.
+\]
+Solve the two identities on page 8 for $c_i$. This gives bounded $c_i\ge b_i$. We have $a_i\le G\le a_1+a_2$. Pointwise,
+\[
+ \tfrac12 e^G\sum_i(1-e^{a_i-G})^2\le e^G-1-G .
+\]
+Indeed reduce $a_2$ to $G-a_1$. The left side is now convex quadratic in $e^{a_1}+e^{G-a_1}$, between $2e^{G/2}$ and $1+e^G$. The endpoints follow from $G\le2(e^{G/2}-1)$ and $2G\le e^G-e^{-G}$. Since $q-1-\log q$ is nonnegative, convex and increasing for $q\ge1$, integration gives
+\[
+ z_1+z_2\le M(G)\le \sum_i[(1-d_i)M(a_i)+d_iM(b_i)] .
+\]
+
+\head{The interval test}
+The certificate gives $0<m\le1$ with $F_1e^{-m}+F_2,F_1+F_2e^{-m}\le P$. If $M(b_1)+M(b_2)\ge m$, take $d_1=d_2=1$. Both variances vanish and convexity gives $S\le P$. Otherwise $z_1+z_2\le m$. Choose $0\le\rho\le(1-m/2)\min_i U_i$. Each arm has a nondecreasing step function $d_i(z)\in(0,1]$ on $[0,m]$ with
+\[
+ (F_i-U_i)d_i(z)+r v(d_i(z),z)-\rho z\le K_i,\qquad
+ U_1+U_2+K_1+K_2\le P .
+\]
+For fixed $d$ the expression is convex in $z$, so both endpoints suffice. To choose the two fractions consistently, extend the functions constantly above $m$. The map $(d_1,d_2)\mapsto(d_1(z_1),d_2(z_2))$ on $[0,1]^2$ is increasing since $G$ and then $z_i$ increase. Take its least fixed point. Both fractions are positive.
+
+Finally $1-e^{-x}\ge(1-m/2)x$ on $[0,m]$. In $S$ this saves at least $\rho(z_1+z_2)$ by the integrated inequality. Adding the arm bounds proves $S+r\sum_i v(d_i,z_i)\le P$. This contradicts (7) on passage to the limit.
+
+\newpage
+
+{\Large\bfseries 9\quad Checking the descent}\par
+Let $S=10^{12}$. The coarse polygon $U$ has values $v/S$ at $i/400$ from rows $(i,v)$ of \texttt{profile.txt}. Reflect about $1/2$ and join successive knots by straight lines. The first interval joins indices 0 and 4. Define $F$ on the mesh $j/3200$ by the following rules, again interpolating and reflecting.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Keep $F(0)=U(0)$. For $32\le j\le568$ use the values in \texttt{fine8.txt} divided by $S$. For $569\le j\le1595$ take the value of $U$.
+\item Set $F(1/2)=0.546373$. At indices 1596 to 1599 use the chord from 1595 to 1600 rounded down to multiples of $1/(8S)$.
+\end{itemize}
+The check \texttt{bracketed} gives $F\le U$ at every knot, hence everywhere. The first segment dominates entropy by the tangent at $1/100$, since
+\[
+ e^{F(0)}>100/99,\qquad e^{100F(1/100)}>100^{100}/99^{99}.
+\]
+On the 536 intervals starting at $32\le j<568$ the stored degree $d_j$ satisfies $d_j<1-e^{-L}$ with $L$ as on page 3. We check the assigned single-column plan from $d_j$ to 1. From index 568 to the centre we cover the full degree range. At each shared endpoint both adjoining intervals have their own checks.
+
+\head{Reading the cover}
+A row $x,y,i,k,h,z$ of \texttt{cover.tsv} covers each mesh interval with $x\le j<y$. Its degree range starts at the previous endpoint in this group (initially zero) and ends at $z/S$. If $h=1$, reverse both coordinates. Block 71 uses the extra outer plan, block 200 indexes \texttt{prices.json} with offset 2, and all other blocks use the original numbering.
+
+For an outer plan keep the prices fixed. For a family with first red threshold $p_0$ and stored stop $D$, use interpolation parameter $(d-p_0-100/S)/(D-p_0-100/S)$ in plan coordinates. At both degree endpoints check the parameter and thresholds. For the new supports use
+\[
+ \nb(m,A)=\max_{x_i<1}\frac{mU(x_i)-Ax_i}{1-x_i},
+ \qquad b=\nb(1,a),\quad e=\nb(u,c)
+\]
+over coarse knots. Round up to multiples of $1/S$ and check the constraint at 1 separately. Interpolating the supports in the degree preserves (2). The gap in (3) is affine in each coordinate separately on each mesh rectangle, so four corner checks suffice.
+
+\head{Reducing the prices}
+For each row $(i,h)$ in \texttt{reductions.tsv}, subtract $h/S$ from both prices at both ends of family $i$. For column weight $m=1$ or $u$ the calibrated base is $\exp(-(a+m\log\delta)/w)$, using $c$ for the second price. The check in \texttt{Heat/Inputs.lean} bounds it by the old cap times $1+g_i/10^6$, with $g_i$ the first integer in the corresponding record. It suffices to check the two endpoints by convexity of $-\log$ and the density lower bound. This same factor scales both bids in the 1,410 direct comparisons. In the other tests use (4) and the lower threshold of the opposite column in the two costs on page 7. The check in \texttt{Window/Closure.lean} covers all twelve choices per family.
+
+\head{Reproduction}
+The 364 groups contain 5,521 degree intervals. Including the initial strips gives 70,780 corner checks. The 55,947 intervals on page 9 give 111,894 further endpoint tests.
+See the \href{https://github.com/macklpgr/ramsey-pooled-prices/tree/v3/revision3}{proof files and replay instructions} and the theorem \texttt{Heat.Schedule.diagonal}.
+\end{document}
