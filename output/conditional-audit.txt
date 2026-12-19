@@ -1,0 +1,53 @@
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+def Pool.Proof.Pay : Prop :=
+∀ {s : Subthree.Setting} (Q : Subthree.Plan s), Subthree.Listed Q → Q.Admissible
+def Subthree.Listed : {s : Subthree.Setting} → Subthree.Plan s → Prop :=
+fun {s} P =>
+  ∃ b ∈ Subthree.Grid.Table.rows,
+    ∃ o x y, b.uses o x y ∧ Subthree.Grid.Linked o s ∧ ∃ v, 0 ≤ v ∧ v ≤ 1 ∧ Subthree.Grid.Interpolates P x y v
+def Overlaps.ramseyNumber : ℕ → ℕ → ℕ :=
+fun k l => Nat.find ⋯
+Pool.Proof.of_certificate {strips : List Pool.Proof.Strip}
+  (ho : List.map Pool.Proof.Strip.i strips = List.range' 32 1568) (ha : Pool.Proof.offers.all Pool.Proof.valid = true)
+  (hp : strips.all Pool.Proof.Strip.ok = true) (pay : Pool.Proof.Pay) : Pool.Criterion
+'Pool.Proof.of_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pool.Proof.decimal : Real.exp (2 * 0.547719250141) < 2.99049372826875
+'Pool.Proof.decimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pool.root_bound (cover : Pool.Criterion) :
+  Filter.limsup (fun n => ↑(Overlaps.ramseyNumber n n) ^ (1 / ↑n)) Filter.atTop ≤ Real.exp (2 * 0.547719250141)
+'Pool.root_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pool.diagonal (cover : Pool.Criterion) :
+  ∃ N, ∀ (n : ℕ), N ≤ n → ↑(Overlaps.ramseyNumber n n) < 2.9905 ^ n ∧ Overlaps.ramseyNumber n n < 3 ^ n
+'Pool.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pool.Proof.from_prices (pay : Pool.Proof.Pay) :
+  Filter.limsup (fun n => ↑(Overlaps.ramseyNumber n n) ^ (1 / ↑n)) Filter.atTop ≤ Real.exp 1.095438500282 ∧
+    Real.exp 1.095438500282 < 2.99049372826875 ∧ ∃ N, ∀ (n : ℕ), N ≤ n → ↑(Overlaps.ramseyNumber n n) < 2.9905 ^ n
+'Pool.Proof.from_prices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Pool.Proof.Batch0000_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0064_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0128_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0192_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0256_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0320_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0384_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0448_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0512_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0576_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0640_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0704_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0768_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0832_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0896_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch0960_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1024_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1088_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1152_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1216_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1280_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1344_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1408_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1472_ok._native.native_decide.ax_1_1,
+ Pool.Proof.Batch1536_ok._native.native_decide.ax_1_1,
+ Pool.Proof.validOffers._native.native_decide.ax_1_1]

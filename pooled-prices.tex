@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,amsthm,microtype,graphicx,booktabs,fancyhdr,xcolor}
+\usepackage[unicode=true,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{000000}
+\definecolor{charcoal}{HTML}{242424}
+\hypersetup{pdftitle={Pooling prices in the diagonal Ramsey descent},pdfauthor={Mack Grenfell},linkcolor=charcoal,urlcolor=charcoal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\color[gray]{.285}Mack Grenfell\quad\textperiodcentered\quad Diagonal Ramsey numbers}
+\fancyhead[R]{\small\color[gray]{.285}\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\head}[1]{\par\vspace{6pt}{\large\bfseries\color{charcoal}#1}\par}
+\newcommand{\src}[2]{\href{https://github.com/wamlat/swarm-math/blob/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean/Subthree/#1.lean}{\texttt{#2}}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nb}{\mathcal B}
+\begin{document}\color{ink}
+\thispagestyle{empty}
+{\fontsize{23}{27}\selectfont\bfseries Pooling prices in the\\diagonal Ramsey descent\par}
+\vspace{3pt}
+{\large Mack Grenfell}\hfill{\small\color[gray]{.285}First profile \quad 19 December 2026}\par
+\vspace{7pt}
+Let $R(k,\ell)$ be the least order forcing a red $K_k$ or a blue $K_\ell$ in every red--blue colouring of the complete graph. Using Sohum Sukhatankar's listed price estimates, we obtain
+\[
+ \displaystyle\limsup_{k\to\infty} R(k,k)^{1/k}
+ \le \exp(1.095438500282)<2.99049372826875.
+\]
+In particular $R(k,k)<2.9905^k$ for all sufficiently large $k$. We give no numerical threshold. The previous exponent from the same estimates is $1.095958892$.
+
+\head{Where the gain comes from}
+Write $\lambda=\ell/(k+\ell)$. A profile $F$ gives an upper bound of the form
+$\log(R(k,\ell)-1)\le(k+\ell)F(\lambda)+O(1)$. In Sukhatankar's
+\href{https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921}{15 December development}, each interval of ratios has its own list of strategies for the possible red degrees. Each strategy specifies prices for red and blue pivots. The proof that these prices work is independent of the ratio where they were first used.
+
+We pool all 1,227 entries and allow either colour order. A price can now pay for a different ratio interval. We also recompute the two costs of the residual clique problems against the new profile. An improvement far from the diagonal can therefore feed back into the diagonal estimate.
+
+\begin{center}\includegraphics[width=.985\linewidth]{gain.pdf}\end{center}
+{\small The horizontal axis is $\lambda$. The graph shows $1000(F_{\rm old}-F)$ on the left half. Both profiles are symmetric. The sharper drop near $0.18$ comes as the certificate switches from a degree restriction to full degree coverage.}
+
+\head{Verification status}
+Lean 4.35 checks the full proof, including admissibility of every listed plan. The certificate uses 26 compiler-backed evaluations via \texttt{native\_decide}. Two separate exact arithmetic programs also verify the certificate.
+
+\newpage
+{\Large\bfseries 1\quad What can be reused}\par
+Use the normalisation in \src{Profile}{Profile.lean}. A plan has weights $w>0$, $1$, $u\ge0$, thresholds $p,q\in(0,1)$ and pivot prices $a,c\ge 0$. It fits a limiting red degree $d$ if
+\[
+                 p<d,\qquad u>0\ \Longrightarrow\ q<1-d .
+\]
+The original plan retains its two support coefficients. The \texttt{Linked} relation fixes $w,u$ from its source design. The \texttt{Listed} predicate fixes the source rows and their interpolation, independently of the target ratio and colour order.
+
+\head{The upstream input}
+Every plan listed in \src{Listed}{Listed.lean} is admissible. To see this directly, failure of admissibility gives a run $r$ by \src{Sequence}{of\_failure}. Apply \src{RunDeletionProof}{Run.has\_limit} and \src{RunLimitRepresented}{HasLimit.lift} to obtain a represented lift and its cost predicate. Its calibration, the cost predicate, \src{Charge}{scales}, and \src{ScalarBridge}{regular\_fees} give coverage by \src{FeeBridge}{covered\_of\_fees}. This contradicts \src{RecordBridge}{Lift.excluded} using \src{FullRows}{checked\_fourier}. This deduction never invokes the old diagonal conclusion.
+
+For clarity, the following is the consequence of admissibility we use. Let $W$ be a nonempty set avoiding a red $K_k$ and a blue $K_\ell$. Put $N=k+\ell$. A walk starts with $Y=Z=W$. A pivot in $Y\cap Z$ restricts $Y$ to its red neighbours or $Z$ to its blue neighbours, in the respective colours. After $r$ red and $s$ blue pivots, $Y$ avoids $(k-r,\ell)$ and $Z$ avoids $(k,\ell-s)$.
+
+Suppose a fixed fraction $f>0$ of $W$ has red degree divided by $|W|$ at least $p+2t$ and, if $u>0$, blue degree fraction at least $q+2t$, with fixed $0<t<1$ and $q+2t\le1$. Suppose also that for every walk with both sets nonempty,
+\[
+ \log|Y|+u\log|Z|+ar+cs\le D .
+\]
+For each $\eps>0$ and all sufficiently large $N$ we then have
+\begin{equation}
+ (1+w+u)\log|W|\le D+\eps N-w\log f .
+\end{equation}
+
+\head{Proof of (1)}
+Take $\xi=\eps/(4w)$ and $\gamma=\xi/(1+4|\log t|)$. By
+\src{Initial}{Plan.choose\_scale}, use a scale with power $n\le\gamma N$ and loss $\delta\le\xi$ for which every priced maximum has total row mass at most $e^{\xi N}$. The hypotheses hold since $W$ avoids $(N,N)$ and $\log|W|\le N$ by the elementary binomial bound.
+
+The scale satisfies $wn>\max(1,u)$ by \src{Score}{Scale.hr} and \texttt{Scale.hb}. Each column uses a probability vector on its current set and a shift $\beta\in[0,1]$. If its weight is $\mu>0$, write $h=wn/(wn-\mu)$ and let $m_i$ be the probability of the designated colour at row $i$. The row factor is $[\beta(m_i-p-\beta)_+]^n$ for red, with $q$ for blue. The dummy column has $m_i=1$. Sum the products of the two factors over $Y\cap Z$ to get the total row mass. Multiply by
+$\|\nu\|_h^{-n}\card{\operatorname{supp}\nu}^{-\delta}$ for each active column to get $\mathrm{obj}$.
+
+Maximise $w\log\mathrm{obj}+ar+cs$ over walks and allowed seeds, using the objective of \src{Score}{Score.lean}. A positive starting value of $\mathrm{obj}$ follows from the uniform seeds. The walk lengths are bounded, and a maximum over seeds exists by \texttt{obtain\_max}. Appending any continuation gives exactly \src{History}{Scale.Priced}. Neither support coefficient occurs here.
+\newpage
+{\Large\bfseries 2\quad The descent with new supports}\par
+At the maximum the two norm contributions to $w\log\mathrm{obj}$ are at most $\log|Y|$ and $u\log|Z|$ by H\"older. Indeed $\|\nu\|_h\ge|Y|^{1/h-1}$ in the first column, and $wn(1-1/h)=1$. The second column gives $u$ in place of $1$. The support penalty is nonnegative. The maximum is thus at most $D+w\xi N$. At the start, uniform seeds with shifts $t$ give the lower bound
+\[
+ (1+w+u)\log|W|+w\log f+4wn\log t-2w\delta\log|W|
+\]
+by \src{Initial}{base\_total} and \src{Initial}{base\_pen}. The three errors sum to at most $4w\xi N$. This proves (1), including the dummy blue column when $u=0$.
+
+\head{A criterion for a symmetric piecewise linear profile}
+Assume $F\ge 0$. Let $G(k,\ell)=(k+\ell)F(\ell/(k+\ell))$. For each plan choose auxiliary $b,e\ge0$ satisfying, for all $0\le x\le1$,
+\begin{equation}
+ F(x)\le ax+b(1-x),\qquad uF(x)\le cx+e(1-x).
+\end{equation}
+For a ratio $\lambda$ and red degree $d$ require a fitting listed plan with
+\begin{equation}
+ (1-\lambda)(a+e)+\lambda(b+c)<(1+w+u)F(\lambda).
+\end{equation}
+One may replace $(\lambda,d)$ by $(1-\lambda,1-d)$ throughout. It suffices to check $0.01<\lambda\le 1/2$. On the initial segment $F$ must strictly exceed binary entropy. On each later segment we need (3) only for
+$d\ge 1-\exp(-L)$, where $L=F+(1-\lambda)F'$ on that segment. At a knot use the smaller adjacent slope in this formula, including the reflected segment at the centre.
+
+\head{Why the criterion suffices}
+If $\log|W|-G(k,\ell)$ is unbounded, take successive maxima $M\to\infty$ over forbidden orders up to a common cutoff and all avoiding sets. By symmetry take $k\ge\ell$. Pass to limits of the ratio and of the empirical distribution of normalised red degrees. The binomial bound excludes limiting ratios in $[0,0.01]$. Every blue neighbourhood has size at most $\exp(M+G(k,\ell-1))$, so any support point $d$ of the limit satisfies the degree restriction. Indeed the lower limit of $G(k,\ell)-G(k,\ell-1)$ is at least the smaller adjacent $L$. This follows by integrating the derivative in the second coordinate across a unit interval. The ratios on that interval converge uniformly to the limiting ratio. The missing loop changes the degree fraction by just $1/|W|$.
+
+Fix the plan at that limiting point. Strict thresholds give fixed $f,t>0$ as in (1) for all large members of the sequence. Indeed an open neighbourhood of $d$ small enough for the chosen thresholds has positive limiting mass. If the plan is reversed, interchange the colours and the two forbidden orders first. Apply (2) at $(k-r)/(k-r+\ell)$ for $Y$, using symmetry of $F$, and at $(\ell-s)/(k+\ell-s)$ for $Z$. Maximality gives
+$\log|Y|\le M+a(k-r)+b\ell$ and
+$u\log|Z|\le uM+c(\ell-s)+ek$.
+Thus (1) holds with $D=(1+u)M+(a+e)k+(b+c)\ell$.
+Substitute $\log|W|=M+G(k,\ell)$. The term $wM$ is positive and the strict gap in (3) persists by continuity. Taking $\eps$ smaller than half that gap gives a contradiction as $N\to\infty$. Thus $M$ is bounded above. Taking $k=\ell$ gives $R(k,k)\le 1+\exp(2k F(1/2)+O(1))$, which yields the claimed root bound.
+\newpage
+{\Large\bfseries 3\quad The finite certificate}\par
+The files use the integer scale $S=10^{12}$. In \texttt{profile.txt}, a row $i,v$ means $F(i/400)=v/S$. Reflect at $1/2$ and join successive knots affinely. The first segment joins indices 0 and 4. Its endpoints lie strictly above the tangent to binary entropy at $1/100$, as checked by
+\[
+ e^{F(0)}>100/99,\qquad e^{100F(1/100)}>100^{100}/99^{99}.
+\]
+For $4\le i<71$ take the red outer plan from block $i$. The check gives $1-e^{-L}>d_i$, where $d_i$ is its stored degree, strictly above its red threshold. For $71\le i<200$ we cover all $d\in[0,1]$. Both closed segments at each interior knot are checked there, so the segment with smaller $L$ supplies the required coverage.
+
+\head{Reading a rectangle}
+Each line of \texttt{cover.tsv} contains six integers $x,y,i,k,h,z$. The strip $[x/3200,y/3200]$ satisfies $\lfloor x/8\rfloor=\lfloor(y-1)/8\rfloor$, so $F$ is affine there. The degree interval runs from the previous endpoint within this strip (initially zero) to $z/S$. Take block $i$, entry $k$ of the original table. Entries 0 and 1 are the red and blue outer plans in their own coordinates. The spans start at 2. If $h=1$, evaluate the entry at $(1-\lambda,1-d)$ with colours reversed. Its source block and weights stay fixed.
+
+For an outer plan keep the prices fixed. For a span let $p_0,p_1$ be its red thresholds and $D$ its stored stop degree in plan coordinates. The table satisfies $D=p_1+100/S$. Use
+\[
+             v=\frac{d-p_0-100/S}{D-p_0-100/S}=\frac{d-p_0-100/S}{p_1-p_0}.
+\]
+Both endpoints have $v\in[0,1]$. This is a listed interpolation with the original weights and with the original supports interpolated as well. At each degree endpoint compute new auxiliary supports using
+\[
+ \nb(m,A)=\max_{x_j<1}\frac{mF(x_j)-Ax_j}{1-x_j},
+ \qquad b=\nb(1,a),\quad e=\nb(u,c).
+\]
+Check all knots, including the constraint at 1 separately. Affine interpolation of these new supports across the degree interval preserves (2). Threshold fit is affine, and the gap in (3) is affine in each coordinate separately. The four corner checks therefore cover the closed rectangle. Neighbouring rectangles may use different plans.
+
+The strip $71/400\le\lambda\le72/400$ uses blocks 73, 73, 72, 75, 73 and 71 in order. The first entry reverses colours and covers $0\le d\le0.71900001$. The last uses the red outer plan of block 71 from $d=0.76399999$ up to $1$. The four intermediate entries bridge the gap.
+
+\head{Replay}
+The 323 ratio strips contain 5,109 degree intervals. Together with the 67 outer strips they use 922 distinct entries. The integer checker rounds supports upward and verifies 20,704 corner inequalities. The second checker parses the nested Lean records, computes exact supports on the upper hull, and uses a rational logarithm series. Both give
+\[
+ 2.99049372826874<\exp(2F(1/2))<2.99049372826875 .
+\]
+Here $F(1/2)=547719250141/10^{12}$. The source is Sohum Sukhatankar's
+\href{https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean}{Swarm Math, revision \texttt{f1ae579}}, especially \src{Continuum}{Continuum.lean} and \src{Table}{Table.lean}. 
+\par{\small\href{https://github.com/macklpgr/ramsey-pooled-prices/tree/v1}{Lean proof, certificates and replay instructions (v1)}}
+\end{document}

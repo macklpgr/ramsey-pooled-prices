@@ -1,0 +1,64 @@
+# Pooling prices in the diagonal Ramsey descent
+
+Mack Grenfell · 19 December 2026 · Preprint v1
+
+[Stronger four-page paper](v2/output/pdf/pooled-prices.pdf) · [Exact results](v2/output/exact-checks.txt) · [Lean audit](v2/output/final-audit.txt) · [Replay instructions](LEAN.md)
+
+Pooling price tables across ratios in Sohum Sukhatankar’s diagonal Ramsey construction lowers the exponent from 1.095958892 to 1.095420726182. The resulting bound is
+$$
+\limsup_{k\to\infty} R(k,k)^{1/k} \le \exp(1.095420726182) < 2.99044057540655.
+$$
+This implies $R(k,k)<2.99045^k$ for all sufficiently large orders. No starting order is known here.
+
+Both versions passed both exact checks and the full Lean replay. Each final audit lists 26 compiler-backed evaluations. AI agents developed the argument, code and text. This preprint has not undergone external peer review.
+
+| Version | Exponent | Eventual base | Corner tests | Lean audit |
+| --- | --- | --- | --- | --- |
+| [Second profile](v2/pooled-prices.tex) | 1.095420726182 | 2.99045 | 32,016 | [PoolV2](v2/output/final-audit.txt) |
+| [Original profile](output/pdf/pooled-prices.pdf) | 1.095438500282 | 2.9905 | 20,704 | [Pool](output/final-audit.txt) |
+
+The [second profile](v2/profile.txt) and [cover](v2/cover.tsv) use 67 initial segments and 429 pooled ratio strips containing 7,937 degree intervals. The cover uses 982 distinct entries. The smallest normalised margin exceeds 0.000000000245556. The [optimiser](v2/optimize_fast.py) alternates linear programming and degree coverage refinement. The [reproduction script](v2/reproduce.py) recreated both files byte for byte. The proof checks use only integers or rational arithmetic.
+
+## Common dependencies and first version
+
+Both exact verifiers pass on the complete new certificate. The numerical search reproduces the saved profile and cover byte for byte on this machine. Both verifiers reject five deliberately broken certificates. They are separate implementations written in the same session. Neither is an external review.
+
+The mathematical dependency is Sohum Sukhatankar's [Swarm Math project](https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean), commit f1ae579423838533405f9c3c84d616667760427a. The analytic lemmas are taken from the Lean sources at that revision. The ten Rows files and Profile.lean in upstream are unmodified reference inputs, checked against the Git blob hashes. The project has no licence file at that revision. Use upstream links or fetch by commit if preparing a public package.
+
+Lean 4.35 verified [admissibility](listed_price.lean) using the three standard axioms. Both final theorems have no remaining mathematical premise. See [replay instructions](LEAN.md). No priority claim is made.
+
+## Why the old estimates apply
+
+The important point for review is that a Listed plan keeps its original support fields in the Lean type. Its thresholds and pivot prices stay unchanged at every chosen interpolation parameter. The two new supporting lines are used only to bound the final column sizes in the maximisation argument on pages 2 and 3. They are never substituted into the upstream Plan structure.
+
+The individual estimates come from [Run.has_limit](https://github.com/wamlat/swarm-math/blob/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean/Subthree/RunDeletionProof.lean), [HasLimit.lift](https://github.com/wamlat/swarm-math/blob/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean/Subthree/RunLimitRepresented.lean), [covered_of_fees](https://github.com/wamlat/swarm-math/blob/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean/Subthree/FeeBridge.lean) and [Lift.excluded](https://github.com/wamlat/swarm-math/blob/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921/RamseyLean/Subthree/RecordBridge.lean). The dependency chain is explicit in listed_price.lean. The old final bound by itself would not imply this result.
+
+## Original profile replay
+
+After the preparation step in [LEAN.md](LEAN.md), run from this directory with Python 3.10 or later, without optimisation. The proof checks use only the standard library.
+
+```sh
+shasum -a 256 -c inputs.sha256
+python3 -B check_exact.py
+python3 -B replay.py
+python3 -B test_rejection.py
+```
+
+* [profile.txt](profile.txt) gives knot indices in units of 1/400 and heights in trillionths. Reflect at 1/2.
+* [cover.tsv](cover.tsv) gives left and right ratio endpoints in units of 1/3200, the old block and entry, a colour reversal bit and the right degree endpoint in trillionths. Degree coverage restarts at zero at each ratio strip.
+* The first 67 strips use a degree restriction from the blue neighbourhood. The remaining 323 strips have 5,109 closed degree intervals. Of those, 4,273 use a different source block from the original assignment. Across the entire certificate, 922 entries are used.
+* The integer check enumerates all 395 knots for each new support, rounds the intercept upwards, and checks 20,704 corner budgets. The smallest normalised gap exceeds 0.000000000199649. A positive series with a geometric tail bounds exponentials.
+* The rational replay reconstructs the nested Lean declarations, checks the old supports, then uses a concave hull to calculate new supports and a logarithm series to verify the final comparison. The certified upper bound lies strictly between 2.99049372826874 and 2.99049372826875 after exponentiation.
+
+## Original search and comparison
+
+[search.py](search.py) needs NumPy. It alternates updating supports and solving a one-dimensional degree coverage problem. Each new ratio strip permits both orientations of every plan. The search splits each span into six pieces in the last pass to reduce losses from linear interpolation. It then greedily extends degree coverage, splitting the ratio interval only if necessary. Floating point decisions affect which certificate it proposes. Neither verifier trusts them.
+
+```sh
+python3 -B search.py /tmp/ramsey-rebuild
+diff -q /tmp/ramsey-rebuild/profile.txt profile.txt
+diff -q /tmp/ramsey-rebuild/cover.tsv cover.tsv
+```
+
+
+To build the main paper, add the --v2 flag to the figure command below and run Tectonic in the v2 directory. For the first profile, run `python3 -B figure.py` with ReportLab installed and `tectonic --outdir output/pdf pooled-prices.tex`.

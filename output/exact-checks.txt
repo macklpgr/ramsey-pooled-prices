@@ -1,0 +1,11 @@
+323 pooled ratio strips, 5109 degree intervals, 67 slope strips
+922 distinct listed designs with rows, 20704 endpoint budgets
+minimum normalized budget margin > 199649 / 10^15
+exact exponent 547719250141/500000000000 ; exponential between 299049372826874 and 299049372826875 in 1e-14 units
+Rational replay passed. Old/new upper hull sizes 256 226
+2.99049372826874 < exp(547719250141/500000000000) < 2.99049372826875
+Both rejected: remove a degree interval
+Both rejected: wrong colour order
+Both rejected: omit a ratio strip
+Both rejected: lower an interior knot
+Both rejected: overspend at the diagonal
