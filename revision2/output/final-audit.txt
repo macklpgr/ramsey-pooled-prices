@@ -1,0 +1,42 @@
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+def Overlaps.Forces : ℕ → ℕ → ℕ → Prop :=
+fun k l n => ∀ (G : SimpleGraph (Fin n)), (∃ X, G.IsNClique k X) ∨ ∃ X, G.IsNIndepSet l X
+def Overlaps.ramseyNumber : ℕ → ℕ → ℕ :=
+fun k l => Nat.find ⋯
+Subthree.listed_price {s : Subthree.Setting} (P : Subthree.Plan s) (hp : Subthree.Listed P) : P.Admissible
+'Subthree.listed_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine.Proof.certified : Fine.Proof.Pay
+'Fine.Proof.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ FineSolo.validated._native.native_decide.ax_1_1,
+ Fine.Proof.newCheck._native.native_decide.ax_1_1,
+ Peak.Proof.allCovered._native.native_decide.ax_1_1]
+Fine.root_bound (cover : Fine.Criterion) :
+  Filter.limsup (fun n => ↑(ramseyNumber n n) ^ (1 / ↑n)) Filter.atTop ≤ Real.exp (2 * 0.547200)
+'Fine.root_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine.Proof.decimal : Real.exp (2 * 0.547200) < 2.987390
+'Fine.Proof.decimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fine.Proof.from_prices (pay : Fine.Proof.Pay) :
+  Filter.limsup (fun n => ↑(ramseyNumber n n) ^ (1 / ↑n)) Filter.atTop ≤ Real.exp 1.0944 ∧
+    Real.exp 1.0944 < 2.987390 ∧ ∃ N, ∀ (n : ℕ), N ≤ n → ↑(ramseyNumber n n) < 2.99 ^ n
+'Fine.Proof.from_prices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Fine.Proof.bracketed._native.native_decide.ax_1_1,
+ Fine.Proof.ordered._native.native_decide.ax_1_1,
+ Fine.Proof.passed._native.native_decide.ax_1_1,
+ Fine.Proof.validOffers._native.native_decide.ax_1_1]
+Fine.ramsey_2987390 :
+  Filter.limsup (fun n => ↑(ramseyNumber n n) ^ (1 / ↑n)) Filter.atTop ≤ Real.exp 1.0944 ∧
+    Real.exp 1.0944 < 2.987390 ∧ ∃ N, ∀ (n : ℕ), N ≤ n → ↑(ramseyNumber n n) < 2.987390 ^ n
+'Fine.ramsey_2987390' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ FineSolo.validated._native.native_decide.ax_1_1,
+ Fine.Proof.bracketed._native.native_decide.ax_1_1,
+ Fine.Proof.newCheck._native.native_decide.ax_1_1,
+ Fine.Proof.ordered._native.native_decide.ax_1_1,
+ Fine.Proof.passed._native.native_decide.ax_1_1,
+ Fine.Proof.validOffers._native.native_decide.ax_1_1,
+ Peak.Proof.allCovered._native.native_decide.ax_1_1]

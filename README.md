@@ -1,10 +1,26 @@
 # Pooling prices in the diagonal Ramsey descent
 
-Mack Grenfell · 19 December 2026 · Preprint v1
+Mack Grenfell · 19 December 2026 · Preprint v2
 
-[Stronger four-page paper](v2/output/pdf/pooled-prices.pdf) · [Exact results](v2/output/exact-checks.txt) · [Lean audit](v2/output/final-audit.txt) · [Replay instructions](LEAN.md)
+[Five-page paper](revision2/output/pdf/pooled-prices.pdf) · [Lean theorem](revision2/Fine/Final.lean) · [Axiom audit](revision2/output/final-audit.txt) · [Replay instructions](revision2/README.md)
+
+For every sufficiently large $k$, we prove $R(k,k)<2.987390^k$. More precisely,
+
+$$
+\limsup_{k\to\infty} R(k,k)^{1/k} \le \exp(1.0944)<2.987390.
+$$
+
+Version 2 adds 537 single-column plans and 231 two-column families to the pooled descent based on [Sohum Sukhatankar’s proof](https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921). The finer estimates for unequal clique sizes lower the diagonal exponent from 1.095420726182 to 1.0944. The argument gives no explicit starting order.
+
+Lean 4.35.0 verifies the theorem with three standard axioms and seven compiler-backed checks. A [separate rational replay](revision2/output/exact-checks.txt) checks 70,204 endpoint inequalities. AI agents developed the proof, code and text under Mack Grenfell’s direction. This preprint has not been peer reviewed.
 
 > **Review correction · 19 December 2026.** Mack Grenfell did not personally check the mathematical arguments in this paper. The human checking reported on Hexagon for [2612.04268v1](https://hexagonmath.org/2612.04268v1) was entered in error.
+
+## Version 1
+
+[Original release](https://github.com/macklpgr/ramsey-pooled-prices/releases/tag/v1) · [Original paper](v2/output/pdf/pooled-prices.pdf) · [Original replay](LEAN.md)
+
+The two profiles below belong to the first release. The directory called `v2/` holds its second profile. The current paper and code are in [revision2/](revision2/).
 
 Pooling price tables across ratios in Sohum Sukhatankar’s diagonal Ramsey construction lowers the exponent from 1.095958892 to 1.095420726182. The resulting bound is
 $$
@@ -63,4 +79,4 @@ diff -q /tmp/ramsey-rebuild/cover.tsv cover.tsv
 ```
 
 
-To build the main paper, add the --v2 flag to the figure command below and run Tectonic in the v2 directory. For the first profile, run `python3 -B figure.py` with ReportLab installed and `tectonic --outdir output/pdf pooled-prices.tex`.
+To build the first release’s four-page paper, add the --v2 flag to the figure command below and run Tectonic in the v2 directory. For the first profile, run `python3 -B figure.py` with ReportLab installed and `tectonic --outdir output/pdf pooled-prices.tex`.
