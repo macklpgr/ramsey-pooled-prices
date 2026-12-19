@@ -4,6 +4,8 @@ Mack Grenfell · 19 December 2026 · Preprint v1
 
 [Stronger four-page paper](v2/output/pdf/pooled-prices.pdf) · [Exact results](v2/output/exact-checks.txt) · [Lean audit](v2/output/final-audit.txt) · [Replay instructions](LEAN.md)
 
+> **Review correction · 19 December 2026.** Mack Grenfell did not personally check the mathematical arguments in this paper. The human checking reported on Hexagon for [2612.04268v1](https://hexagonmath.org/2612.04268v1) was entered in error.
+
 Pooling price tables across ratios in Sohum Sukhatankar’s diagonal Ramsey construction lowers the exponent from 1.095958892 to 1.095420726182. The resulting bound is
 $$
 \limsup_{k\to\infty} R(k,k)^{1/k} \le \exp(1.095420726182) < 2.99044057540655.
