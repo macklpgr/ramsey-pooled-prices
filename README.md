@@ -1,8 +1,33 @@
 # Pooling prices in the diagonal Ramsey descent
 
-Mack Grenfell · 19 December 2026 · Preprint v3
+Mack Grenfell · 23 December 2026 · Preprint v4
 
-[Ten-page paper](revision3/output/pdf/pooled-prices.pdf) · [Lean theorem](revision3/Window/Final.lean) · [Axiom audit](revision3/output/final-audit.txt) · [Replay instructions](revision3/README.md)
+[Five-page paper](revision4/output/pdf/pooled-prices.pdf) · [Lean theorem](revision4/Move/Final.lean) · [Axiom audit](revision4/output/final-audit.txt) · [Replay instructions](revision4/README.md)
+
+For every sufficiently large $n$, we prove $R(n,n)<2.9805298^n$. More precisely,
+
+$$
+\limsup_{n\to\infty}R(n,n)^{1/n}\le\exp(1.092101046)<2.9805298.
+$$
+
+The proof gives no explicit starting order. It builds on [Sohum Sukhatankar’s Swarm Math argument](https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921) and on version 3. A scalar record proved at one pair of densities now also excludes other densities, at smaller weights. With 1,121 new records this gives 1,761 two-column prices and a lower profile, covered by 1,568 strips and 36,253 pieces.
+
+| Base | Source | Status |
+| --- | --- | --- |
+| 2.982453 | Version 3 | Lean |
+| 2.9818637 | [Cheng Xin](https://github.com/jackal092927/diagonal-ramsey-upper-bound) | Lean |
+| **2.9805298** | **Version 4** | **Lean** |
+| 2.9660764 | [Gaussian translations](https://hexagonmath.org/abs/2612.06226v1) | Written argument, not checked in Lean |
+
+Cheng Xin keeps the version 3 price table and refines the mesh and the starting point of the descent. No file, price or profile value from that proof is used here.
+
+Lean 4.35.0 checked the theorem, which has no hypotheses. It uses three standard axioms and 38 compiler-backed evaluations. A [separate exact calculation](revision4/output/exact-checks.txt) checked the 1,254 records, the 1,761 prices and 145,012 descent corners.
+
+AI systems developed the mathematics, code and text under Mack Grenfell’s direction. There has been no human mathematical verification or peer review. No priority is claimed.
+
+## Version 3
+
+[Hexagon v3](https://hexagonmath.org/abs/2612.04268v3) · [GitHub v3](https://github.com/macklpgr/ramsey-pooled-prices/releases/tag/v3) · [Ten-page paper](revision3/output/pdf/pooled-prices.pdf) · [Lean theorem](revision3/Window/Final.lean) · [Axiom audit](revision3/output/final-audit.txt) · [Replay instructions](revision3/README.md)
 
 For every sufficiently large $k$, we prove $R(k,k)<2.982453^k$. More precisely,
 
@@ -36,7 +61,7 @@ Lean 4.35.0 verifies the theorem with three standard axioms and seven compiler-b
 
 [Original release](https://github.com/macklpgr/ramsey-pooled-prices/releases/tag/v1) · [Original paper](v2/output/pdf/pooled-prices.pdf) · [Original replay](LEAN.md)
 
-The two profiles below belong to the first release. The directory called `v2/` holds its second profile. The second and third releases use [revision2/](revision2/) and [revision3/](revision3/).
+The two profiles below belong to the first release. The directory called `v2/` holds its second profile. Later releases use [revision2/](revision2/), [revision3/](revision3/) and [revision4/](revision4/).
 
 Pooling price tables across ratios in Sohum Sukhatankar’s diagonal Ramsey construction lowers the exponent from 1.095958892 to 1.095420726182. The resulting bound is
 $$

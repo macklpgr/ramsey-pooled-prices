@@ -1,0 +1,113 @@
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+def Overlaps.Forces : ℕ → ℕ → ℕ → Prop :=
+fun k l n => ∀ (G : SimpleGraph (Fin n)), (∃ X, G.IsNClique k X) ∨ ∃ X, G.IsNIndepSet l X
+def Overlaps.ramseyNumber : ℕ → ℕ → ℕ :=
+fun k l => Nat.find ⋯
+Move.Excluded.carry {x y x' y' : Subthree.Numeric.Site} (h : Move.Excluded x y) (hx : Move.Carries x x')
+  (hy : Move.Carries y y') : Move.Impossible x' y'
+'Subthree.listed_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Move.cost_shrink' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Move.J_shrink' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Move.Excluded.carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Move.carries_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Scalar.upgrade' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Schedule.checkTest_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.root_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Proof.decimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heat.Proof.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ FineSolo.validated._native.native_decide.ax_1_1]
+'Heat.Proof.from_prices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Heat.Proof.bracketed._native.native_decide.ax_1_1,
+ Heat.Proof.order0._native.native_decide.ax_1_1,
+ Heat.Proof.order1._native.native_decide.ax_1_1,
+ Heat.Proof.order10._native.native_decide.ax_1_1,
+ Heat.Proof.order11._native.native_decide.ax_1_1,
+ Heat.Proof.order2._native.native_decide.ax_1_1,
+ Heat.Proof.order3._native.native_decide.ax_1_1,
+ Heat.Proof.order4._native.native_decide.ax_1_1,
+ Heat.Proof.order5._native.native_decide.ax_1_1,
+ Heat.Proof.order6._native.native_decide.ax_1_1,
+ Heat.Proof.order7._native.native_decide.ax_1_1,
+ Heat.Proof.order8._native.native_decide.ax_1_1,
+ Heat.Proof.order9._native.native_decide.ax_1_1,
+ Heat.Proof.passed0._native.native_decide.ax_1_1,
+ Heat.Proof.passed1._native.native_decide.ax_1_1,
+ Heat.Proof.passed10._native.native_decide.ax_1_1,
+ Heat.Proof.passed11._native.native_decide.ax_1_1,
+ Heat.Proof.passed2._native.native_decide.ax_1_1,
+ Heat.Proof.passed3._native.native_decide.ax_1_1,
+ Heat.Proof.passed4._native.native_decide.ax_1_1,
+ Heat.Proof.passed5._native.native_decide.ax_1_1,
+ Heat.Proof.passed6._native.native_decide.ax_1_1,
+ Heat.Proof.passed7._native.native_decide.ax_1_1,
+ Heat.Proof.passed8._native.native_decide.ax_1_1,
+ Heat.Proof.passed9._native.native_decide.ax_1_1,
+ Heat.Proof.validOffers._native.native_decide.ax_1_1]
+'Move.Base.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Peak.Proof.allCovered._native.native_decide.ax_1_1]
+'Move.checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Move.checked0._native.native_decide.ax_1_1,
+ Move.checked1._native.native_decide.ax_1_1,
+ Move.checked2._native.native_decide.ax_1_1,
+ Move.checked3._native.native_decide.ax_1_1,
+ Move.checked4._native.native_decide.ax_1_1,
+ Move.checked5._native.native_decide.ax_1_1,
+ Move.checked6._native.native_decide.ax_1_1,
+ Move.checked7._native.native_decide.ax_1_1]
+'Move.settled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Peak.Proof.allCovered._native.native_decide.ax_1_1]
+Move.diagonal :
+  Filter.limsup (fun n => ↑(ramseyNumber n n) ^ (1 / ↑n)) Filter.atTop ≤ Real.exp 1.092101046 ∧
+    Real.exp 1.092101046 < 2.9805298 ∧ ∃ N, ∀ (n : ℕ), N ≤ n → ↑(ramseyNumber n n) < 2.9805298 ^ n
+'Move.diagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ FineSolo.validated._native.native_decide.ax_1_1,
+ Move.checked0._native.native_decide.ax_1_1,
+ Move.checked1._native.native_decide.ax_1_1,
+ Move.checked2._native.native_decide.ax_1_1,
+ Move.checked3._native.native_decide.ax_1_1,
+ Move.checked4._native.native_decide.ax_1_1,
+ Move.checked5._native.native_decide.ax_1_1,
+ Move.checked6._native.native_decide.ax_1_1,
+ Move.checked7._native.native_decide.ax_1_1,
+ Move.fits._native.native_decide.ax_1_1,
+ Move.priced._native.native_decide.ax_1_1,
+ Heat.Proof.bracketed._native.native_decide.ax_1_1,
+ Heat.Proof.order0._native.native_decide.ax_1_1,
+ Heat.Proof.order1._native.native_decide.ax_1_1,
+ Heat.Proof.order10._native.native_decide.ax_1_1,
+ Heat.Proof.order11._native.native_decide.ax_1_1,
+ Heat.Proof.order2._native.native_decide.ax_1_1,
+ Heat.Proof.order3._native.native_decide.ax_1_1,
+ Heat.Proof.order4._native.native_decide.ax_1_1,
+ Heat.Proof.order5._native.native_decide.ax_1_1,
+ Heat.Proof.order6._native.native_decide.ax_1_1,
+ Heat.Proof.order7._native.native_decide.ax_1_1,
+ Heat.Proof.order8._native.native_decide.ax_1_1,
+ Heat.Proof.order9._native.native_decide.ax_1_1,
+ Heat.Proof.passed0._native.native_decide.ax_1_1,
+ Heat.Proof.passed1._native.native_decide.ax_1_1,
+ Heat.Proof.passed10._native.native_decide.ax_1_1,
+ Heat.Proof.passed11._native.native_decide.ax_1_1,
+ Heat.Proof.passed2._native.native_decide.ax_1_1,
+ Heat.Proof.passed3._native.native_decide.ax_1_1,
+ Heat.Proof.passed4._native.native_decide.ax_1_1,
+ Heat.Proof.passed5._native.native_decide.ax_1_1,
+ Heat.Proof.passed6._native.native_decide.ax_1_1,
+ Heat.Proof.passed7._native.native_decide.ax_1_1,
+ Heat.Proof.passed8._native.native_decide.ax_1_1,
+ Heat.Proof.passed9._native.native_decide.ax_1_1,
+ Heat.Proof.validOffers._native.native_decide.ax_1_1,
+ Peak.Proof.allCovered._native.native_decide.ax_1_1]
+15 declarations match. 38 compiled evaluations in Move.diagonal

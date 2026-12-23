@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,amsthm,microtype,graphicx,booktabs,fancyhdr,xcolor}
+\usepackage[unicode=true,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{000000}
+\definecolor{charcoal}{HTML}{242424}
+\hypersetup{pdftitle={Pooling prices in the diagonal Ramsey descent},pdfauthor={Mack Grenfell},linkcolor=charcoal,urlcolor=charcoal,citecolor=charcoal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\color[gray]{.285}Mack Grenfell\quad\textperiodcentered\quad Diagonal Ramsey numbers}
+\fancyhead[R]{\small\color[gray]{.285}\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\head}[1]{\par\vspace{6pt}{\large\bfseries\color{charcoal}#1}\par\nobreak}
+\newcommand{\Part}[2]{\par\penalty-200\vspace{11pt}{\Large\bfseries #1\quad #2}\par\nobreak}
+\newcommand{\file}[1]{\href{https://github.com/macklpgr/ramsey-pooled-prices/blob/v4/revision4/#1}{\texttt{#1}}}
+\newtheoremstyle{plainer}{6pt}{4pt}{\itshape}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{plainer}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\begin{document}\color{ink}
+\thispagestyle{empty}
+{\fontsize{23}{27}\selectfont\bfseries Pooling prices in the\\diagonal Ramsey descent\par}
+\vspace{3pt}
+{\large Mack Grenfell}\hfill{\small\color[gray]{.285}Version 4 \quad 23 December 2026}\par
+\vspace{7pt}
+Let $R(k,\ell)$ be the least order forcing a red $K_k$ or a blue $K_\ell$ in every red--blue colouring of the complete graph.
+\begin{theorem}\label{main}
+We have
+\[
+ \limsup_{n\to\infty} R(n,n)^{1/n}\le \exp(1.092101046)<2.9805298 .
+\]
+In particular $R(n,n)<2.9805298^{\,n}$ for all sufficiently large $n$.
+\end{theorem}
+We give no numerical starting order. The proof is checked in Lean 4, from the definition of $R$, as \texttt{Move.diagonal} in \file{Move/Final.lean}. The statement there has no hypotheses:
+\begin{center}\footnotesize
+\begin{tabular}{@{}l@{}}
+\texttt{limsup (fun n :\ $\mathbb N$ => (ramseyNumber n n :\ $\mathbb R$)\,\^{}\,(1/(n:$\mathbb R$))) atTop $\le$ exp 1.092101046 $\wedge$}\\
+\texttt{exp 1.092101046 < 2.9805298 $\wedge$}\\
+\texttt{$\exists$ N :\ $\mathbb N$, $\forall$ n :\ $\mathbb N$, N $\le$ n $\to$ (ramseyNumber n n :\ $\mathbb R$) < (2.9805298:$\mathbb R$)\,\^{}\,n}
+\end{tabular}
+\end{center}
+
+\head{Where the bound stands}
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+Base & Exponent & Source & Status\\
+\midrule
+2.982453 & 1.092746 & Version 3 of this paper \cite{V3} & Lean\\
+2.9818637 & 1.092548494432196 & Cheng Xin \cite{X} & Lean\\
+\textbf{2.9805298} & \textbf{1.092101046} & This version & Lean\\
+2.9660764 & 1.087240 & Gaussian translations \cite{T} & Written, not checked in Lean\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row is a smaller bound from the same project. Its proof is a written argument, and Lean checks only its final integer comparisons and two exponential bounds. It uses a joint limit law that has not been formalised.
+
+\head{What changes}
+The induction, the analytic estimates and the table of prices are those of version 3, which builds on Sohum Sukhatankar's \href{https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921}{Swarm Math proof} \cite{S}. There are three additions.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item A scalar record proved at one pair of densities now also excludes other densities, at smaller weights (Theorem~\ref{carry}).
+\item There are 1,121 new two-column records. Together with 133 earlier ones they pay for 1,761 prices.
+\item The profile is new. It keeps the mesh $1/3200$ and is covered by 1,568 strips and 36,253 pieces.
+\end{itemize}
+
+\head{Provenance}
+AI systems developed the mathematics, the code and the text under Mack Grenfell's direction. No human has verified the mathematics and the paper has not been peer reviewed. We make no claim of priority.
+
+\newpage
+\Part{1}{Two costs and their change with density}
+We recall the two costs that enter a record. For $0<d\le1$ and $0\le t<1$ put
+\[
+ J_d(t)=(d+(1-d)t)\log\!\Big(1+\frac{t(1-d)}d\Big)+(1-d)(1-t)\log(1-t).
+\]
+Let $Z,W_1,\dots,W_m$ be independent standard normals on some probability space and let $0\le H\le1$ be a random variable on it with $\E H=d$. Suppose
+\[
+ \E HZ=d\,b,\qquad \E H(1-W_i^2)=d\,\theta_i\quad(1\le i\le m)
+\]
+with $b,\theta_i\ge0$. We say that $H$ \emph{selects} $(b,\theta)$ at density $d$. As $1-W_i^2\le1$ we have $\theta_i\le1$. With $f(x)=-x-\log(1-x)$ the \emph{regular cost} is
+\[
+ C_d(t)=\sup\ \tfrac12\Big(t^2b^2+\sum_i f(t\theta_i)\Big),
+\]
+over all $m$ and all $(b,\theta)$ that can be selected at density $d$, with the value $0$ always allowed. Both costs decrease as $d$ increases \cite{S}. The next lemma bounds the change in the other direction. For $0<s\le p<1$ and $0\le r<1$ let
+\[
+ \alpha=\frac{s(1-p)}{p(1-s)}\in(0,1],\qquad \rho_r(\alpha)=\frac{\alpha^2(1-r)}{1-\alpha r}\le\alpha^2 .
+\]
+\begin{lemma}\label{costs}
+For $0<s\le p<1$ we have $\alpha J_s(t)\le J_p(t)$ for $0\le t<1$, and $\rho_r(\alpha)\,C_s(t)\le C_p(t)$ for $0\le t\le r<1$.
+\end{lemma}
+\begin{proof}
+Put $q_d=\big(1+t(1-d)/d\big)/(1-t)$. Differentiation gives $J_d'(t)=(1-d)\log q_d$, and
+\[
+ \frac sp\,q_s+\Big(1-\frac sp\Big)=q_p .
+\]
+By concavity of the logarithm $\frac sp\log q_s\le\log q_p$. Multiply by $1-p$. As $\alpha(1-s)=(1-p)s/p$ this says $\alpha J_s'\le J_p'$. Both functions vanish at $t=0$.
+
+For the second inequality let $H$ select $(b,\theta)$ at density $s$. Turn each failure into a success independently with probability $\kappa=(p-s)/(1-s)$, that is, replace $H$ by $H+\kappa(1-H)$. The mean becomes $p$. If $X$ is $Z$ or $1-W_i^2$ then $\E X=0$, so $\E(H+\kappa(1-H))X=(1-\kappa)\E HX$. Since $(1-\kappa)s/p=\alpha$, the new variable selects $(\alpha b,\alpha\theta)$ at density $p$.
+
+It remains to compare the two prices. Let $g(x)=f(\alpha x)-\rho_r(\alpha)f(x)$. As $f'(x)=x/(1-x)$,
+\[
+ g'(x)=\frac{\alpha^2x(1-\alpha)(r-x)}{(1-\alpha x)(1-\alpha r)(1-x)}\ge0\qquad(0\le x\le r),
+\]
+and $g(0)=0$. Apply this at $x=t\theta_i\le r$ and use $\rho_r(\alpha)\le\alpha^2$ in the term $t^2b^2$. The price of $(\alpha b,\alpha\theta)$ at $t$ is at least $\rho_r(\alpha)$ times the price of $(b,\theta)$. Take the supremum.
+\end{proof}
+The Lean proofs are \texttt{J\_shrink} in \file{Move/Fee.lean} and \texttt{cost\_shrink} in \file{Move/Thin.lean}.
+
+\Part{2}{Carrying a record to another site}
+A \emph{site} is a triple $x=(p,\mu,D)$ consisting of a lower bound for the density of one colour, a column weight and a cap. A failed two-column plan yields, on a fibre of its limit, a \emph{model} \cite{S,V3}. In each colour $j$ this has a base $D_j>0$, a weight $\mu_j$ and two cost functions $J_j,K_j$, together with random scores and a colour. With $i$ the other colour, the scores of the model satisfy exponential tests whose right sides are
+\begin{equation}\label{tests}
+ e^{\mu_jK_j(t)},\qquad D_j\,e^{\mu_iK_i(t)},\qquad D_j\,e^{\mu_iJ_i(t)} .
+\end{equation}
+
+A record at the sites $x,y$ (red, blue) is a finite certificate for a contradiction. Its proof uses the costs only through upper bounds. We say that $(x,y)$ is \emph{excluded} if there is no model with
+\begin{equation}\label{within}
+ D_j\le D,\quad \mu_j\le\mu,\quad \mu_jJ_j(t)\le\mu J_p(t)\ (0\le t<1),\quad K_j(t)\le C_p(t)\ (0\le t\le .44)
+\end{equation}
+for $(p,\mu,D)=x$ in red and $y$ in blue. No record uses the regular cost above $.44$. We say that $(x',y')$ is \emph{impossible} if there is no model whose weights are those of $x',y'$, whose bases are at most the caps, and whose costs are $J_j=J_d$, $K_j=C_d$ for densities $d$ that are at least those of $x'$ and $y'$ in the two colours. Impossibility is what the descent needs. In version 3 each record was used only at its own sites.
+\begin{theorem}\label{carry}
+Let $(x,y)$ be excluded. Suppose that $x=(p,\mu,D)$ and $x'=(p',\mu',D')$ satisfy
+\[
+ 0<p,p'<1,\qquad D'\le D,\qquad 0<\mu'\le\mu,\qquad
+ \mu'\le\rho_{.44}\!\left(\frac{p'(1-p)}{p(1-p')}\right)\mu\ \text{ if }p'<p,
+\]
+and that $y,y'$ satisfy the same conditions. Then $(x',y')$ is impossible.
+\end{theorem}
+\begin{proof}
+Suppose there is a model for $(x',y')$. In red it has weight $\mu'$ and costs $J_d,C_d$ with $d\ge p'$. Give it the weight $\mu$ and the costs $(\mu'/\mu)J_d$, $(\mu'/\mu)C_d$, and do the same in blue. Nothing else changes. The right sides in (\ref{tests}) depend only on the products of weight and cost, so every test still holds. The laws of the scores, their association and the finite windows are untouched. We check (\ref{within}) in red.
+
+The base is at most $D'\le D$. By monotonicity in the density $J_d\le J_{p'}$ and $C_d\le C_{p'}$. If $p'\ge p$ then also $J_{p'}\le J_p$ and $C_{p'}\le C_p$, and $\mu'\le\mu$ suffices. If $p'<p$ write $\alpha$ for the argument of $\rho_{.44}$ in the hypothesis. Lemma~\ref{costs} with $s=p'$ gives
+\[
+ \mu'J_{p'}\le\alpha\mu J_{p'}\le\mu J_p,\qquad
+ \mu'C_{p'}(t)\le\rho_{.44}(\alpha)\,\mu\,C_{p'}(t)\le\mu\,C_p(t)\quad(0\le t\le .44),
+\]
+where the first step uses $\rho_{.44}(\alpha)\le\alpha^2\le\alpha$. Thus the new model contradicts the exclusion of $(x,y)$.
+\end{proof}
+This is \texttt{Excluded.carry} in \file{Move/Site.lean}. The condition on $\mu'$ is rational and Lean checks it exactly (\texttt{carries}). The transport in Section~3.2 of \cite{T} includes the same two inequalities, there as a written argument. It also has a sharper factor $\alpha$ in a restricted range, which we do not use.
+
+To apply the theorem, the proof that a record excludes its sites had to be restated for costs that are merely bounded, in place of costs of the exact form $C_d$. This affects two of the version 3 files, \file{Window/Price.lean} and \file{Window/Closure.lean}. The first now also discards the tariff above strength $.44$.
+
+\Part{3}{New prices and a new profile}
+Consider a two-column plan with weights $w,1,u$ whose thresholds and prices $(p,q,a,c)$ are interpolated between two rows. Its sites have weights $1/w$ and $u/w$ and the smaller of the two thresholds in each colour. Suppose Theorem~\ref{carry} makes these sites impossible with caps $D,E$. Then the plan is admissible if in both rows
+\[
+ w\log(1/D)+\log(1/p)\le a,\qquad w\log(1/E)+u\log(1/q)\le c .
+\]
+Convexity of $-\log$ covers the interpolated plans. So one record can pay for many prices, and a lower weight gives a different balance between the two pivots.
+
+The 1,254 records in \texttt{Move/Records*.lean} give 1,761 prices in \file{Move/Entries.lean}.
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Records & Number & Prices\\
+\midrule
+New, designed for one interval of degrees & 1,121 & 1,121\\
+From the tables of \cite{S} and version 3 & 133 & 640\\
+\bottomrule
+\end{tabular}
+\end{center}
+A new record is used only at its own sites, on a degree interval of length between $0.00025$ and $0.008$. Of the 640 other prices, 497 lower at least one density. Each record passes the twelve tests of version 3, for the six variance bands and both orders. In 14,801 of these 15,048 tests the original two-branch comparison is enough. The other 247 use the Poisson window argument of version 3.
+
+\head{The profile}
+Write $\lambda=\ell/(k+\ell)$. The profile $F$ bounds $\log(R(k,\ell)-1)$ by $(k+\ell)F(\lambda)+O(1)$. It is again linear between multiples of $1/3200$ and symmetric. It agrees with version 3 on $[0,1/100]$ and is smaller at every later mesh point up to the diagonal, where $F(1/2)=0.546050523$.
+\begin{center}\includegraphics[width=.985\linewidth]{gain.pdf}\end{center}
+{\small The curve shows $1000(F_{\rm v3}-F)$ against $\lambda$. At the diagonal the decrease is $0.000322$, half the decrease in the exponent.\par}
+
+\vspace{4pt}
+There is one strip for each mesh interval in $[1/100,1/2]$. On a strip it is enough to treat red degrees $d\ge1-e^{-L}$ with $L=F+(1-\lambda)F'$. Version 3 used this restriction only up to $\lambda=0.1775$ and then covered all degrees. Here every strip uses it. The strips are divided into 36,253 pieces, each with one plan in one of the two colour orders. The descent inequality is affine in the ratio and in the degree separately, so it is checked at the four corners of each piece. The pieces use 370 prices from \cite{S}, the single-column prices of version 2 (489 of its 537) and all 1,761 above.
+
+\Part{4}{What has been checked}
+\head{Lean}
+Lean 4.35.0 compiled all 73 modules of this proof from source on 23 December 2026, against compiled upstream modules whose 4,766 source files match the pinned commit. Of the 73 modules, 39 are new or changed and 34 are taken from version 3. \texttt{\#print axioms Move.diagonal} lists \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} and 38 evaluations by \texttt{native\_decide}. The proof therefore trusts Lean's compiler as well as its kernel. The evaluations are these.
+\begin{center}\small
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Evaluation & Number & Evaluation & Number\\
+\midrule
+Records, in eight files & 8 & Validity of the listed offers & 1\\
+Entries: carrying and prices & 2 & Coarse polygon above the profile & 1\\
+Strips, in twelve files & 12 & Single-column plans & 1\\
+Order of the strips & 12 & Tariff & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Version 3 had eight. The larger number comes mainly from splitting the data into files. Lemma~\ref{costs} and Theorem~\ref{carry} use only the three standard axioms. A test file changes caps, weights, prices, strips and test lists, and the same Boolean checks reject every altered item that it tries.
+
+\head{Exact arithmetic}
+The proof files and replay instructions are in \href{https://github.com/macklpgr/ramsey-pooled-prices/tree/v4/revision4}{\texttt{revision4}}. There a separate Python program, \file{check.py}, reads the data from the Lean files and repeats the finite checks with integers and fractions. It covers the 1,254 records, the 1,761 prices, the profile and all 145,012 corners. The least relative gap at a corner exceeds $4.5\cdot10^{-9}$. It takes the analytic theorems as given.
+
+\Part{5}{Related work and limits}
+\textbf{Sukhatankar.} The graph argument, the extraction of a limit, the tariff, the Fourier rows and most of the analytic lemmas are Sohum Sukhatankar's \cite{S}. His theorem has base $2.9921$.
+
+\textbf{Cheng Xin.} Xin's proof \cite{X} keeps the price table and analytic lemmas of version 3 and constructs a finer certificate. It refines the mesh from $1/3200$ to $1/979200$ and starts the descent at $1/102$ instead of $1/100$, with the tangent to the entropy function still taken at $1/100$. It chooses 1,470 of the 1,923 available offers again. Copies of the repository's documentation, its generator and two of its Lean files were at hand before this version was made. No file, price or profile value from it is used. The mesh and starting point here are those of version 3. The changes are in the prices and the cover. The two approaches are complementary. At the mesh points from $0.01$ to $0.1525$ Xin's profile is lower than ours, and we have not combined them.
+
+\textbf{Limits.} The theorem is asymptotic and gives no value of $n$ from which it holds. The records were found by a floating-point search, which is not part of the proof, and nothing suggests that they are optimal. Every record must have both regular variances at most $5$, because the upstream variance bands stop there. The bound $2.9660764$ in \cite{T} needs further analytic results that are not formalised here.
+
+\makeatletter\renewcommand{\section}{\@ifstar{\head}{\head}}\makeatother
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+\bibitem{S} S. Sukhatankar, \emph{A proposed diagonal Ramsey bound below three}, Swarm Math, 2026. \href{https://github.com/wamlat/swarm-math/tree/f1ae579423838533405f9c3c84d616667760427a/diagonal-ramsey-2.9921}{Lean development at commit \texttt{f1ae579}}.
+\bibitem{V3} M. Grenfell, \emph{Pooling prices in the diagonal Ramsey descent}, version 3, \href{https://hexagonmath.org/abs/2612.04268v3}{Hexagon 2612.04268v3}, 19 December 2026.
+\bibitem{X} C. Xin, \emph{Diagonal Ramsey numbers: an upper bound below $2.9818637^k$ and a constant-term improvement of the lower bound, both verified in Lean 4}, 2026. \href{https://github.com/jackal092927/diagonal-ramsey-upper-bound}{jackal092927/diagonal-ramsey-upper-bound}.
+\bibitem{T} M. Grenfell, \emph{Gaussian translations in the diagonal Ramsey descent}, \href{https://hexagonmath.org/abs/2612.06226v1}{Hexagon 2612.06226v1}, 22 December 2026.
+\end{thebibliography}
+\end{document}

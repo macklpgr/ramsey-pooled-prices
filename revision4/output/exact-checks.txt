@@ -1,0 +1,10 @@
+Checked 4766/4766 Git blob hashes at f1ae579423838533405f9c3c84d616667760427a
+Single-column certificates 537
+1761 moved prices from 1254 records, 1121 at their own sites
+1568 strips, 36253 pieces, 145012 corners, 2620 offers used
+least relative gap (rounded for display) 4.575e-09
+used: 370 listed, 489 single-column, 1761 moved
+1254 records, 1169 without a version 3 gain
+14801 136 111 tests with 0, 1 and 2 budgets, 25761 intervals
+least record margin 1.000e-08
+exponent 1.092101046 exp in (2.980529728615, 2.9805298)
